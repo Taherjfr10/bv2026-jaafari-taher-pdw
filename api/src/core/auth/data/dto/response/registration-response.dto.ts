@@ -1,32 +1,19 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { AccountStatus } from '@core/account';
-import { Response } from 'express';
+import { AccountStatus } from '@core/account/data/enum/account-status.enum';
 
 export class RegistrationResponseDto {
-  accessToken(response: Response<any, Record<string, any>>, accessToken: any) {
-      throw new Error("Method not implemented.");
-  }
-  refreshToken(response: Response<any, Record<string, any>>, refreshToken: any, refreshExpiresAt: any) {
-      throw new Error("Method not implemented.");
-  }
-  refreshExpiresAt(response: Response<any, Record<string, any>>, refreshToken: any, refreshExpiresAt: any) {
-      throw new Error("Method not implemented.");
-  }
-  csrfToken(response: Response<any, Record<string, any>>, csrfToken: any, refreshExpiresAt: any) {
-      throw new Error("Method not implemented.");
-  }
-  @ApiProperty({ example: '01K2Z3Z4Z5Z6Z7Z8Z9ZAABBCCD' })
+  @ApiProperty({ example: '01JZ0000000000000000000000' })
   accountId!: string;
 
   @ApiProperty({ example: 'nicolas@example.com' })
   email!: string;
 
-  @ApiProperty({ enum: AccountStatus, example: AccountStatus.Active })
+  @ApiProperty({ enum: AccountStatus })
   status!: AccountStatus;
 
   @ApiProperty({ example: false })
   emailVerified!: boolean;
 
-  @ApiProperty({ example: '2026-08-19T12:00:00.000Z' })
+  @ApiProperty({ example: '2026-11-16T18:00:00.000Z' })
   createdAt!: string;
 }

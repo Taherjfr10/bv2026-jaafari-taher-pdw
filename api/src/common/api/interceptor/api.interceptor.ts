@@ -1,37 +1,34 @@
 import {
-  CallHandler,
-  ExecutionContext,
   Injectable,
   NestInterceptor,
+  ExecutionContext,
+  CallHandler,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { ApiCodeResponse, ApiResponse } from '../data';
-import { API_SUCCESS_CODE_KEY, SKIP_API_TRANSFORM_KEY } from '../decorator';
+import { Observable, map } from 'rxjs';
+import { ApiResponse } from '@common/api/data/model/api-response';
+import { ApiCodeResponse } from '@common/api/data/enum/api-code-response.enum';
+import {
+  API_SUCCESS_CODE_METADATA_KEY,
+  SKIP_API_TRANSFORM_METADATA_KEY,
+} from '@common/api/decorator';
 
 @Injectable()
 export class ApiInterceptor implements NestInterceptor {
   constructor(private readonly reflector: Reflector) {}
-
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const skipTransform = this.reflector.getAllAndOverride<boolean>(
-      SKIP_API_TRANSFORM_KEY,
+      SKIP_API_TRANSFORM_METADATA_KEY,
       [context.getHandler(), context.getClass()],
     );
-
     if (skipTransform) {
       return next.handle();
     }
-
     const code =
-      this.reflector.getAllAndOverride<ApiCodeResponse>(API_SUCCESS_CODE_KEY, [
+      this.reflector.getAllAndOverride<string>(API_SUCCESS_CODE_METADATA_KEY, [
         context.getHandler(),
         context.getClass(),
       ]) ?? ApiCodeResponse.CommonSuccess;
-
-    return next
-      .handle()
-      .pipe(map((data: unknown) => ApiResponse.success(data, code)));
+    return next.handle().pipe(map((data) => ApiResponse.success(data, code)));
   }
 }

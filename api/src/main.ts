@@ -7,9 +7,27 @@ import { AppLogger } from '@common/logging/app-logger.service';
 import { configureApplication } from '@root/bootstrap/application-bootstrap';
 
 const bootstrap = async () => {
-  const app = await NestFactory.create(AppModule.register());
-  const envService: EnvService = app.get(EnvService);
-  await app.listen('3000');
+  const app = await NestFactory.create<NestExpressApplication>(
+    AppModule.register(),
+    {
+      bufferLogs: true,
+    },
+  );
+
+  configureApplication(app);
+  app.useLogger(app.get(Logger));
+  app.enableShutdownHooks();
+
+  const appLogger = await app.resolve(AppLogger);
+
+  const envService = app.get(EnvService);
+  await app.listen(envService.appPort);
+
+  appLogger.setContext('Bootstrap');
+  appLogger.application({
+    event: 'application.started',
+    port: envService.appPort,
+  });
 };
 
 bootstrap().catch((err) => {

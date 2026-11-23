@@ -1,12 +1,19 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
-import { Reflector } from '@nestjs/core'
+import { Reflector } from '@nestjs/core';
+
 import type { Request } from 'express';
-import {AuthCookieService, CsrfService,TokenCryptoService,} from '../service/';
+
+import {
+  AuthCookieService,
+  AuthSessionService,
+  CsrfService,
+  TokenCryptoService,
+} from '../service/';
+import { AuthContext } from '../data/model/';
+import { PUBLIC_ROUTE } from '../decorator/';
 import { AuthSecurityException } from '../data/exception/';
 import { EnvService } from '@common/config';
-import { AuthSessionService } from '../service/auth-session.service';
-import { AuthContext } from '../data/model/auth-context';
-import { PUBLIC_ROUTE } from '../decorator/public.decorator';
+
 type AuthRequest = Request & { auth?: AuthContext };
 
 @Injectable()
@@ -48,10 +55,9 @@ export class AccessAuthGuard implements CanActivate {
     const claims = this.tokenCrypto.verifyAccessToken(token);
 
     const auth: AuthContext = {
-        accountId: claims.sub,
-        sessionId: claims.sid,
-        tokenId: claims.jti,
-        accoundId: ''
+      accountId: claims.sub,
+      sessionId: claims.sid,
+      tokenId: claims.jti,
     };
 
     const session = await this.sessions.verifyContext(auth);

@@ -12,6 +12,11 @@ import { AuthIdentifierService } from './auth-identifier.service';
 import { PasswordCredentialService } from './password-credential.service';
 import { PasswordHasherService } from './password-hasher.service';
 import { AuthSessionService } from './auth-session.service';
+import type {
+  AuthContext,
+  AuthenticatedSession,
+} from '../data/model/auth-context';
+import { TokenCryptoService } from './token-crypto.service';
 
 
 export type AuthSessionResult = {
@@ -33,58 +38,43 @@ export class AuthService {
     private readonly passwordHasher: PasswordHasherService,
     private readonly appLogger: AppLogger,
     private readonly authSessionService: AuthSessionService,
+    private readonly tokenCrypto: TokenCryptoService,
   ) {}
 
-  /*/cInscription d'un nouvel utilisateur /*/
   async register(dto: RegisterRequestDto): Promise<RegistrationResponseDto> {
     this.passwordPolicyService.assertValid(dto.password);
     const email = normalizeEmail(dto.email);
 
     try {
-      const { createdAccount, session } = await this.dataSource.transaction(
-        async (manager) => {
-          const existingIdentifier =
-            await this.authIdentifierService.findEmailInTransaction(manager, email);
+      const account = await this.dataSource.transaction(async (manager) => {
+        const existingIdentifier =
+          await this.authIdentifierService.findEmailInTransaction(manager, email);
+        if (existingIdentifier) {
+          throw this.emailAlreadyUsed();
+        }
 
-          if (existingIdentifier) {
-            throw this.emailAlreadyUsed();
-          }
-
-          const createdAccount = await this.accountService.create(manager);
-          await this.authIdentifierService.create(manager, createdAccount.id, email);
-          await this.passwordCredentialService.create(
-            manager,
-            createdAccount.id,
-            dto.password,
-          );
-
-          const session = await this.authSessionService.createSession(
-            manager,
-            createdAccount.id,
-          );
-
-          return { createdAccount, session };
-        },
-      );
+        const createdAccount = await this.accountService.create(manager);
+        await this.authIdentifierService.create(manager, createdAccount.id, email);
+        await this.passwordCredentialService.create(
+          manager,
+          createdAccount.id,
+          dto.password,
+        );
+        return createdAccount;
+      });
 
       this.appLogger.audit({
         event: 'auth.registration.success',
-        accountId: createdAccount.id,
+        accountId: account.id,
       });
 
-      const sessionData = session as any;
-
       return {
-        accountId: createdAccount.id,
+        accountId: account.id,
         email,
-        status: createdAccount.status,
+        status: account.status,
         emailVerified: false,
-        createdAt: createdAccount.createdAt.toISOString(),
-        accessToken: sessionData.accessToken,
-        refreshToken: sessionData.refreshToken,
-        refreshExpiresAt: sessionData.refreshExpiresAt,
-        csrfToken: sessionData.csrfToken,
-      } as unknown as RegistrationResponseDto;
+        createdAt: account.createdAt.toISOString(),
+      };
     } catch (error) {
       if (this.isUniqueViolation(error)) {
         throw this.emailAlreadyUsed();
@@ -92,8 +82,6 @@ export class AuthService {
       throw error;
     }
   }
-
-
 
   //connexion//
   async login(dto: LoginRequestDto) {
@@ -139,15 +127,40 @@ export class AuthService {
         return null;
       }
 
-return await this.authSessionService.createSession(manager, account.id);    });
+const created = await this.authSessionService.createSession(
+        manager,
+        account.id,
+      );
+      return {
+        accountId: account.id,
+        sessionId: created.session.id,
+        accessToken: this.tokenCrypto.signAccessToken(
+          account.id,
+          created.session.id,
+          created.session.accessVersion,
+        ),
+        refreshToken: created.refreshToken,
+        csrfToken: created.csrfToken,
+        refreshExpiresAt: created.refreshExpiresAt,
+      } satisfies AuthenticatedSession;    });
 
     if (!session) {
-      throw new AuthSecurityException('api.auth.login-failed', 401);
+      throw new AuthSecurityException('api.auth.invalid-credentials', 401);
     }
 
     return session;
   }
 
+
+  async logout(context: AuthContext): Promise<void> {
+    await this.authSessionService.revokeCurrent(context.sessionId, 'logout');
+  }
+
+  async logoutAll(context: AuthContext): Promise<void> {
+    await this.dataSource.transaction((manager) =>
+      this.authSessionService.revokeAll(manager, context.accountId),
+    );
+  }
 
   private emailAlreadyUsed(): AuthSecurityException {
     return new AuthSecurityException('api.auth.register.email-used', 409);

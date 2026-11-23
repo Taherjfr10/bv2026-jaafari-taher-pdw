@@ -13,6 +13,6 @@ export class AccountEntity extends BasePersistenceEntity {
     status!: AccountStatus;
 
     @Column({ name: 'anonymized_at', type: 'timestamptz', nullable: true})
-anonymizedAt?: Date | null;
+anonymizedAt!: Date | null;
 }
 
