@@ -1,0 +1,12 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { NotificationOutlet } from '@core/component/notification/notification-outlet';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, NotificationOutlet],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class App {}
