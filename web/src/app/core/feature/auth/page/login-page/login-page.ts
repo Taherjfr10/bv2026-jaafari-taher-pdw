@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, take } from 'rxjs';
+
 import { ApiError } from '@api/data';
 import { ApiErrorService } from '@api/service';
 import { Alert } from '@core/component/alert/alert';
@@ -9,6 +10,7 @@ import { Button } from '@core/component/button/button';
 import { FormField } from '@core/component/form-field/form-field';
 import { NotificationService } from '@core/component/notification/notification.service';
 import { AppRoutes } from '@core/data';
+
 import {
   AUTH_EMAIL_MAX_LENGTH,
   LOGIN_PASSWORD_MAX_LENGTH,
@@ -24,6 +26,7 @@ import { AuthService } from '../../service/auth.service';
 })
 export class LoginPage {
   protected readonly AppRoutes = AppRoutes;
+
   private readonly auth = inject(AuthService);
   private readonly errors = inject(ApiErrorService);
   private readonly formBuilder = inject(FormBuilder);
@@ -36,6 +39,7 @@ export class LoginPage {
   protected readonly formError = signal<string | null>(null);
   protected readonly emailServerError = signal<string | null>(null);
   protected readonly passwordServerError = signal<string | null>(null);
+  protected readonly passwordVisible = signal(false);
   protected readonly registered = this.route.snapshot.queryParamMap.get('registered') === '1';
 
   protected readonly form = this.formBuilder.nonNullable.group({
@@ -46,13 +50,19 @@ export class LoginPage {
     password: ['', [Validators.required, Validators.maxLength(LOGIN_PASSWORD_MAX_LENGTH)]],
   });
 
+  togglePasswordVisibility(): void {
+    this.passwordVisible.update((visible) => !visible);
+  }
+
   submit(): void {
     this.clearServerErrors();
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.focusFirstInvalidField();
       return;
     }
+
     this.loading.set(true);
     this.auth
       .login({
@@ -80,6 +90,7 @@ export class LoginPage {
     if (this.emailServerError()) {
       return this.emailServerError();
     }
+
     const control = this.form.controls.email;
     if (!control.touched) {
       return null;
@@ -97,6 +108,7 @@ export class LoginPage {
     if (this.passwordServerError()) {
       return this.passwordServerError();
     }
+
     const control = this.form.controls.password;
     if (!control.touched) {
       return null;

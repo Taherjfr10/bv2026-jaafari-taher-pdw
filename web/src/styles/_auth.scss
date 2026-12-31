@@ -1,23 +1,15 @@
-.auth-header {
-  display: grid;
-  gap: 0.4rem;
-
-  h1 {
-    font-size: var(--font-size-2xl);
-  }
-
-  p {
-    color: var(--color-text-muted);
-  }
+.auth-title {
+  text-align: center;
+  font-size: var(--font-size-2xl);
 }
 
 .auth-form {
   display: grid;
-  gap: 1.1rem;
+  gap: 1rem;
 }
 
 .auth-switch {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
   text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }

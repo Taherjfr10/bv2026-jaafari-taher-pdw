@@ -1,39 +1,47 @@
-<header class="auth-header">
-  <h1>Connexion</h1>
-  <p>Accédez à votre espace HOOS.</p>
-</header>
+<h1 class="auth-title">Connexion</h1>
 
 @if (registered) {
-  <app-alert tone="success">Votre compte est créé. Vous pouvez maintenant vous connecter.</app-alert>
+  <app-alert tone="success">Votre compte est créé. Vous pouvez vous connecter.</app-alert>
 }
 
-@if (formError(); as message) {
-  <app-alert tone="error">{{ message }}</app-alert>
+@if (formError()) {
+  <app-alert tone="error">{{ formError() }}</app-alert>
 }
 
 <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <app-form-field label="Adresse e-mail" fieldId="login-email" [error]="emailError()">
     <input
       id="login-email"
-      class="input"
+      class="control"
       type="email"
       formControlName="email"
       autocomplete="email"
-      [attr.aria-invalid]="emailError() ? 'true' : null"
+      [attr.aria-invalid]="!!emailError()"
       [attr.aria-describedby]="emailError() ? 'login-email-error' : null"
     />
   </app-form-field>
 
   <app-form-field label="Mot de passe" fieldId="login-password" [error]="passwordError()">
-    <input
-      id="login-password"
-      class="input"
-      type="password"
-      formControlName="password"
-      autocomplete="current-password"
-      [attr.aria-invalid]="passwordError() ? 'true' : null"
-      [attr.aria-describedby]="passwordError() ? 'login-password-error' : null"
-    />
+    <div class="password-field">
+      <input
+        id="login-password"
+        class="control"
+        [type]="passwordVisible() ? 'text' : 'password'"
+        formControlName="password"
+        autocomplete="current-password"
+        [attr.aria-invalid]="!!passwordError()"
+        [attr.aria-describedby]="passwordError() ? 'login-password-error' : null"
+      />
+      <button
+        type="button"
+        class="password-toggle"
+        aria-controls="login-password"
+        [attr.aria-pressed]="passwordVisible()"
+        (click)="togglePasswordVisibility()"
+      >
+        {{ passwordVisible() ? 'Masquer' : 'Afficher' }}
+      </button>
+    </div>
   </app-form-field>
 
   <app-button type="submit" [loading]="loading()" [fullWidth]="true">Se connecter</app-button>

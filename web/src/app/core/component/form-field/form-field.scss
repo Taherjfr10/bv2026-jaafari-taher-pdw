@@ -1,13 +1,14 @@
-:host {
+.form-field {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
-label {
+.form-field__label {
+  font-size: var(--font-size-sm);
   font-weight: 600;
 }
 
-.error {
-  color: var(--color-danger);
+.form-field__error {
   font-size: var(--font-size-sm);
+  color: var(--color-danger);
 }

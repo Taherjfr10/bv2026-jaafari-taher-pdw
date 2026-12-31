@@ -24,7 +24,6 @@ import { AuthService } from '../../service/auth.service';
 })
 export class RegisterPage {
   protected readonly AppRoutes = AppRoutes;
-  protected readonly passwordHint = `Au moins ${REGISTER_PASSWORD_MIN_LENGTH} caractères. Une phrase de passe est idéale.`;
   private readonly auth = inject(AuthService);
   private readonly errors = inject(ApiErrorService);
   private readonly formBuilder = inject(FormBuilder);
@@ -35,6 +34,7 @@ export class RegisterPage {
   protected readonly formError = signal<string | null>(null);
   protected readonly emailServerError = signal<string | null>(null);
   protected readonly passwordServerError = signal<string | null>(null);
+  protected readonly passwordVisible = signal(false);
 
   protected readonly form = this.formBuilder.nonNullable.group({
     email: [
@@ -50,6 +50,10 @@ export class RegisterPage {
       ],
     ],
   });
+
+  togglePasswordVisibility(): void {
+    this.passwordVisible.update((visible) => !visible);
+  }
 
   submit(): void {
     this.clearServerErrors();

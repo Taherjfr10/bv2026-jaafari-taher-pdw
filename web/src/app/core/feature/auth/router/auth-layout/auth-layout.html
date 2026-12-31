@@ -1,8 +1,6 @@
-<main class="auth-layout">
-  <section class="intro">
-    <app-brand [inverse]="true" />
-    <h1>Bienvenue dans HOOS</h1>
-    <p>Votre espace d’apprentissage.</p>
+<main class="auth-page">
+  <app-brand />
+  <section class="auth-card">
+    <router-outlet />
   </section>
-  <section class="panel"><router-outlet /></section>
 </main>

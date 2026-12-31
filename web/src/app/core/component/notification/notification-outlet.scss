@@ -5,7 +5,8 @@
   z-index: 100;
   display: grid;
   gap: 0.6rem;
-  width: min(calc(100% - 2rem), 24rem);
+  width: 24rem;
+  max-width: 90%;
 }
 
 .notification {
@@ -18,10 +19,10 @@
   border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
+}
 
-  &--error {
-    border-left-color: var(--color-danger);
-  }
+.notification--error {
+  border-left-color: var(--color-danger);
 }
 
 .notification__close {

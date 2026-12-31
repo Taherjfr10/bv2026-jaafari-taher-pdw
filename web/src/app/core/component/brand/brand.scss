@@ -1,41 +1,27 @@
-:host {
-  display: inline-flex;
-}
-
-.brand-name {
-  color: inherit;
-}
-
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  color: var(--color-primary-dark);
-  font-family: var(--font-family-heading);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  gap: 0.5rem;
+  color: var(--color-primary);
 }
 
 .brand--inverse {
   color: var(--color-text-inverse);
 }
 
-.brand-mark {
-  display: inline-flex;
-  gap: 0.25rem;
+.brand__mark {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-weight: 700;
 }
 
-.brand-dot {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: var(--radius-pill);
-}
-
-.brand-dot--mint {
-  background: var(--color-mint);
-}
-
-.brand-dot--copper {
-  background: var(--color-secondary);
+.brand__name {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
 }
