@@ -1,13 +1,17 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { apiCredentialsInterceptor, csrfInterceptor } from '@api/interceptor';
+
+import { apiCredentialsInterceptor, csrfInterceptor, refreshInterceptor } from '@api/interceptor';
+
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideHttpClient(
+      withInterceptors([apiCredentialsInterceptor, refreshInterceptor, csrfInterceptor]),
+    ),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([apiCredentialsInterceptor, csrfInterceptor])),
   ],
 };
