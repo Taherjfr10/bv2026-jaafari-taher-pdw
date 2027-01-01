@@ -1,13 +1,16 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, take } from 'rxjs';
+
 import { ApiError } from '@api/data';
 import { ApiErrorService } from '@api/service';
 import { Alert } from '@core/component/alert/alert';
 import { Button } from '@core/component/button/button';
 import { FormField } from '@core/component/form-field/form-field';
+import { NotificationService } from '@core/component/notification/notification.service';
 import { AppRoutes } from '@core/data';
+
 import {
   AUTH_EMAIL_MAX_LENGTH,
   REGISTER_PASSWORD_MAX_LENGTH,
@@ -24,10 +27,13 @@ import { AuthService } from '../../service/auth.service';
 })
 export class RegisterPage {
   protected readonly AppRoutes = AppRoutes;
+
   private readonly auth = inject(AuthService);
   private readonly errors = inject(ApiErrorService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly notifications = inject(NotificationService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   protected readonly loading = signal(false);
@@ -38,7 +44,7 @@ export class RegisterPage {
 
   protected readonly form = this.formBuilder.nonNullable.group({
     email: [
-      '',
+      this.route.snapshot.queryParamMap.get('email') ?? '',
       [Validators.required, Validators.email, Validators.maxLength(AUTH_EMAIL_MAX_LENGTH)],
     ],
     password: [
@@ -57,27 +63,32 @@ export class RegisterPage {
 
   submit(): void {
     this.clearServerErrors();
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.focusFirstInvalidField();
       return;
     }
-    const email = this.form.controls.email.value.trim();
+
     this.loading.set(true);
     this.auth
-      .register({ email, password: this.form.controls.password.value })
+      .register({
+        email: this.form.controls.email.value.trim(),
+        password: this.form.controls.password.value,
+      })
       .pipe(
         take(1),
         finalize(() => this.loading.set(false)),
       )
       .subscribe({
         next: (response) => {
-          if (!response.result || !response.data) {
+          if (!response.result) {
             this.formError.set('L’inscription n’a pas pu être confirmée.');
             return;
           }
+          this.notifications.success('Votre compte a été créé.');
           void this.router.navigate([AppRoutes.AUTH_LOGIN], {
-            queryParams: { registered: '1', email },
+            queryParams: { registered: '1', email: this.form.controls.email.value.trim() },
           });
         },
         error: (error: unknown) => this.applyApiError(this.errors.normalize(error)),
@@ -88,6 +99,7 @@ export class RegisterPage {
     if (this.emailServerError()) {
       return this.emailServerError();
     }
+
     const control = this.form.controls.email;
     if (!control.touched) {
       return null;
@@ -105,6 +117,7 @@ export class RegisterPage {
     if (this.passwordServerError()) {
       return this.passwordServerError();
     }
+
     const control = this.form.controls.password;
     if (!control.touched) {
       return null;
@@ -113,11 +126,9 @@ export class RegisterPage {
       return 'Le mot de passe est requis.';
     }
     if (control.hasError('minlength')) {
-      return `Utilisez au moins ${REGISTER_PASSWORD_MIN_LENGTH} caractères.`;
+      return `Le mot de passe doit contenir au moins ${REGISTER_PASSWORD_MIN_LENGTH} caractères.`;
     }
-    return control.hasError('maxlength')
-      ? `Le mot de passe ne peut pas dépasser ${REGISTER_PASSWORD_MAX_LENGTH} caractères.`
-      : null;
+    return control.hasError('maxlength') ? 'Ce mot de passe est trop long.' : null;
   }
 
   private applyApiError(error: ApiError): void {
