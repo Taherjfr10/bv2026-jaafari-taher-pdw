@@ -1,19 +1,25 @@
-import { DOCUMENT, inject, Injectable } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject } from '@angular/core';
 
-const CSRF_COOKIE_NAMES = ['__Host-hoos-csrf', 'hoos-csrf'] as const;
+import { environment } from '@env';
 
 @Injectable({ providedIn: 'root' })
 export class CsrfTokenService {
   private readonly document = inject(DOCUMENT);
 
   read(): string | null {
-    const cookies = this.document.cookie ? this.document.cookie.split('; ') : [];
-    for (const name of CSRF_COOKIE_NAMES) {
-      const entry = cookies.find((cookie) => cookie.startsWith(`${name}=`));
-      if (entry) {
-        return decodeURIComponent(entry.slice(name.length + 1));
-      }
+    const prefix = `${environment.csrfCookieName}=`;
+    const cookie = this.document.cookie
+      .split(';')
+      .map((value) => value.trim())
+      .find((value) => value.startsWith(prefix));
+
+    if (!cookie) return null;
+
+    try {
+      return decodeURIComponent(cookie.slice(prefix.length));
+    } catch {
+      return null;
     }
-    return null;
   }
 }
