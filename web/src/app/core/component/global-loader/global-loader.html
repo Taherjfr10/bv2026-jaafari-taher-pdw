@@ -1,0 +1,6 @@
+@if (loader.isLoading()) {
+  <div class="global-loader">
+    <app-brand />
+    <p class="global-loader__message">{{ loader.message() }}</p>
+  </div>
+}

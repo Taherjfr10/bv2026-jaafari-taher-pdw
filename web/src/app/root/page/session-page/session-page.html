@@ -1,23 +1,12 @@
 <main class="session">
+  <app-brand />
   <section class="session__card">
-    <app-brand />
-    <h1 class="session__title">Votre espace HOOS</h1>
+    <h1 class="session__title">Bienvenue</h1>
 
     @if (session(); as current) {
-      <dl class="session__details">
-        <div>
-          <dt>Compte</dt>
-          <dd>{{ current.accountId }}</dd>
-        </div>
-        @if (current.email) {
-          <div>
-            <dt>Adresse e-mail</dt>
-            <dd>{{ current.email }}</dd>
-          </div>
-        }
-      </dl>
-    } @else {
-      <p class="session__muted">Vérification de votre session...</p>
+      <p class="session__info">
+        Connecté en tant que <strong>{{ current.email ?? current.accountId }}</strong>
+      </p>
     }
 
     <app-button variant="secondary" [loading]="loggingOut()" (click)="logout()">

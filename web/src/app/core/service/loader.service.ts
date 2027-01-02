@@ -4,7 +4,7 @@ import { LoaderStatus } from '@core/data';
 const LOADER_MESSAGES: Readonly<Record<LoaderStatus, string>> = {
   [LoaderStatus.Idle]: '',
   [LoaderStatus.Initializing]: 'Initialisation de HOOS...',
-  [LoaderStatus.CheckingSession]: 'Vérification de votre session...',
+  [LoaderStatus.CheckingSession]: 'Vérification de votre session, veuillez patienter...',
   [LoaderStatus.PreparingWorkspace]: 'Préparation de votre espace...',
   [LoaderStatus.Ready]: '',
 };
